@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Desperdício Zero | Controle de estoque</title>
+<style>
+:root{--green:#176b45;--mint:#e9f5ee;--ink:#20332a;--muted:#66756c;--line:#dce7df;--bg:#f5f8f5;--red:#b83a35;--amber:#a66a12}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 Arial,sans-serif}
+header{background:#fff;border-bottom:1px solid var(--line);padding:18px max(20px,calc((100% - 1100px)/2));display:flex;align-items:center;justify-content:space-between;gap:15px;flex-wrap:wrap}
+.brand{display:flex;gap:12px;align-items:center}.logo{width:42px;height:42px;border-radius:12px;background:var(--mint);display:grid;place-items:center;font-size:23px}
+h1{font-size:20px;margin:0}header small{color:var(--muted)}main{max-width:1100px;margin:28px auto;padding:0 18px}
+nav{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:20px}.tab{border:1px solid var(--line);background:#fff;padding:10px 15px;border-radius:10px;cursor:pointer;color:var(--ink)}.tab.active{background:var(--green);color:#fff;border-color:var(--green)}
+.panel{display:none}.panel.active{display:block}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:13px;margin-bottom:20px}
+.card,.section{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px}.card small{color:var(--muted)}.num{font-size:30px;font-weight:700;margin-top:5px}
+.section h2{font-size:18px;margin:0 0 14px}.muted{color:var(--muted)}.toolbar{display:flex;gap:10px;flex-wrap:wrap;margin:12px 0}
+input,select{padding:11px;border:1px solid var(--line);border-radius:9px;font:inherit;background:#fff;min-width:0}
+input[type=text]{flex:1;min-width:180px}button.primary{background:var(--green);color:white;border:0;border-radius:9px;padding:11px 16px;cursor:pointer;font-weight:600}
+button.secondary{background:#fff;color:var(--green);border:1px solid var(--green);border-radius:9px;padding:10px 14px;cursor:pointer}
+button.danger{background:#fff;color:var(--red);border:1px solid #e8c4c2;border-radius:8px;padding:7px 10px;cursor:pointer}
+table{width:100%;border-collapse:collapse}th,td{text-align:left;padding:12px 9px;border-bottom:1px solid var(--line);vertical-align:middle}th{font-size:12px;text-transform:uppercase;color:var(--muted)}
+.pill{display:inline-block;padding:4px 9px;border-radius:20px;font-size:12px;font-weight:700;background:#edf2ee}.ok{color:var(--green);background:var(--mint)}.soon{color:var(--amber);background:#fff3dc}.expired{color:var(--red);background:#fdebea}
+.formgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.field label{display:block;font-size:13px;color:var(--muted);margin-bottom:5px}.field input,.field select{width:100%}
+.notice{background:#f0f6f1;border-left:4px solid var(--green);padding:13px;border-radius:8px;margin:12px 0}
+.aiout{white-space:pre-wrap;background:#f7faf7;border:1px solid var(--line);border-radius:10px;padding:15px;margin-top:12px;min-height:80px}
+footer{text-align:center;color:var(--muted);font-size:12px;padding:25px}
+@media(max-width:650px){table{font-size:13px}th:nth-child(3),td:nth-child(3){display:none}.section{overflow-x:auto}}
+</style></head>
+<body>
+<header><div class="brand"><div class="logo">🌱</div><div><h1>Desperdício Zero</h1><small>Controle simples de estoque e validade</small></div></div><small>Protótipo acadêmico • Dados demonstrativos</small></header>
+<main>
+<nav>
+<button class="tab active" data-tab="painel">Painel</button>
+<button class="tab" data-tab="produtos">Produtos</button>
+<button class="tab" data-tab="cadastro">Cadastrar produto</button>
+<button class="tab" data-tab="sugestoes">Sugestões inteligentes</button>
+</nav>
+<section id="painel" class="panel active">
+<div class="cards">
+<div class="card"><small>Produtos cadastrados</small><div class="num" id="total">0</div></div>
+<div class="card"><small>Próximos do vencimento</small><div class="num" id="proximos">0</div></div>
+<div class="card"><small>Produtos vencidos</small><div class="num" id="vencidos">0</div></div>
+<div class="card"><small>Unidades em estoque</small><div class="num" id="unidades">0</div></div>
+</div>
+<div class="section"><h2>Itens que precisam de atenção</h2><p class="muted">O sistema verifica automaticamente a data de validade. O alerta é um apoio à conferência, não uma avaliação de segurança alimentar.</p><div id="alertas"></div></div>
+</section>
+<section id="produtos" class="panel">
+<div class="section"><h2>Estoque cadastrado</h2><div class="toolbar"><input id="busca" type="text" placeholder="Buscar produto..."><select id="filtro"><option value="todos">Todas as situações</option><option value="proximo">Próximos do vencimento</option><option value="vencido">Vencidos</option><option value="normal">Dentro do prazo</option></select></div>
+<div style="overflow-x:auto"><table><thead><tr><th>Produto</th><th>Categoria</th><th>Quantidade</th><th>Validade</th><th>Situação</th><th>Ação</th></tr></thead><tbody id="lista"></tbody></table></div></div>
+</section>
+<section id="cadastro" class="panel">
+<div class="section"><h2>Cadastrar produto</h2><p class="muted">Preencha os dados fictícios ou de demonstração para adicionar um item ao estoque.</p>
+<form id="form"><div class="formgrid">
+<div class="field"><label for="nome">Nome do produto</label><input id="nome" required placeholder="Ex.: Leite integral"></div>
+<div class="field"><label for="categoria">Categoria</label><select id="categoria"><option>Mercearia</option><option>Laticínios</option><option>Hortifruti</option><option>Padaria</option><option>Bebidas</option><option>Outros</option></select></div>
+<div class="field"><label for="qtd">Quantidade</label><input id="qtd" type="number" min="1" required value="1"></div>
+<div class="field"><label for="validade">Data de validade</label><input id="validade" type="date" required></div>
+</div><div class="toolbar"><button class="primary" type="submit">Salvar produto</button><button class="secondary" type="button" id="limpar">Limpar formulário</button></div></form><div id="msg" class="muted" role="status"></div></div>
+</section>
+<section id="sugestoes" class="panel">
+<div class="section"><h2>Sugestões inteligentes</h2><p class="muted">Gera uma orientação inicial a partir dos produtos cadastrados. A sugestão é demonstrativa e deve ser revisada por uma pessoa.</p>
+<button class="primary" id="gerar">Gerar sugestão</button><div class="aiout" id="aiout">Clique em “Gerar sugestão” para analisar os registros atuais.</div>
+<div class="notice"><b>Uso responsável:</b> a ferramenta não determina se um alimento está próprio para consumo. Confira embalagem, armazenamento, condições do produto e orientações sanitárias.</div></div>
+</section>
+</main>
+<footer>Desperdício Zero • Protótipo acadêmico • Não utilizar como sistema comercial sem validação e medidas adicionais de segurança.</footer>
+<script>
+const today=new Date(); today.setHours(0,0,0,0);
+const plus=(n)=>{let d=new Date(today);d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
+const sample=[
+{id:1,nome:"Leite integral",categoria:"Laticínios",qtd:12,validade:plus(2)},
+{id:2,nome:"Pão de forma",categoria:"Padaria",qtd:8,validade:plus(0)},
+{id:3,nome:"Biscoito",categoria:"Mercearia",qtd:20,validade:plus(25)},
+{id:4,nome:"Iogurte natural",categoria:"Laticínios",qtd:6,validade:plus(-2)}
+];
+let products;
+try{products=JSON.parse(localStorage.getItem("dz_products"))||sample}catch(e){products=sample}
+function save(){localStorage.setItem("dz_products",JSON.stringify(products))}
+function dateStatus(p){let d=new Date(p.validade+"T00:00:00");let diff=Math.round((d-today)/86400000);if(diff<0)return {key:"vencido",label:"Vencido",cls:"expired",diff};if(diff<=3)return {key:"proximo",label:diff===0?"Vence hoje":"Próximo do vencimento",cls:"soon",diff};return {key:"normal",label:"Dentro do prazo",cls:"ok",diff}}
+function fmt(s){return new Date(s+"T00:00:00").toLocaleDateString("pt-BR")}
+function render(){
+let prox=products.filter(p=>dateStatus(p).key==="proximo"), venc=products.filter(p=>dateStatus(p).key==="vencido");
+document.getElementById("total").textContent=products.length;document.getElementById("proximos").textContent=prox.length;document.getElementById("vencidos").textContent=venc.length;document.getElementById("unidades").textContent=products.reduce((a,p)=>a+Number(p.qtd),0);
+let attention=products.filter(p=>dateStatus(p).key!=="normal").sort((a,b)=>a.validade.localeCompare(b.validade));
+document.getElementById("alertas").innerHTML=attention.length?attention.map(p=>{let s=dateStatus(p);return `<div class="notice"><b>${esc(p.nome)}</b> — ${s.label} (${fmt(p.validade)}), quantidade: ${p.qtd}</div>`}).join(""):'<p class="muted">Nenhum produto exige atenção neste momento.</p>';
+let q=document.getElementById("busca").value.toLowerCase(), f=document.getElementById("filtro").value;
+let rows=products.filter(p=>p.nome.toLowerCase().includes(q)).filter(p=>f==="todos"||dateStatus(p).key===f);
+document.getElementById("lista").innerHTML=rows.length?rows.map(p=>{let s=dateStatus(p);return `<tr><td><b>${esc(p.nome)}</b></td><td>${esc(p.categoria)}</td><td>${p.qtd}</td><td>${fmt(p.validade)}</td><td><span class="pill ${s.cls}">${s.label}</span></td><td><button class="danger" onclick="removeProduct(${p.id})">Excluir</button></td></tr>`}).join(""):'<tr><td colspan="6">Nenhum produto encontrado.</td></tr>';
+}
+function esc(x){return String(x).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+window.removeProduct=(id)=>{products=products.filter(p=>p.id!==id);save();render()};
+document.querySelectorAll(".tab").forEach(b=>b.addEventListener("click",()=>{document.querySelectorAll(".tab,.panel").forEach(x=>x.classList.remove("active"));b.classList.add("active");document.getElementById(b.dataset.tab).classList.add("active");render()}));
+document.getElementById("form").addEventListener("submit",e=>{e.preventDefault();let p={id:Date.now(),nome:document.getElementById("nome").value.trim(),categoria:document.getElementById("categoria").value,qtd:Number(document.getElementById("qtd").value),validade:document.getElementById("validade").value};if(!p.nome||!p.validade||p.qtd<1)return;products.push(p);save();e.target.reset();document.getElementById("qtd").value=1;document.getElementById("msg").textContent="Produto cadastrado com sucesso!";render()});
+document.getElementById("limpar").onclick=()=>{document.getElementById("form").reset();document.getElementById("qtd").value=1;document.getElementById("msg").textContent=""};
+document.getElementById("busca").addEventListener("input",render);document.getElementById("filtro").addEventListener("change",render);
+document.getElementById("gerar").onclick=()=>{let att=products.filter(p=>dateStatus(p).key!=="normal").sort((a,b)=>a.validade.localeCompare(b.validade));let text;if(!products.length)text="Cadastre produtos para receber uma orientação.";else if(!att.length)text="Os registros não indicam produtos dentro do período de alerta de três dias. Continue atualizando o estoque e confira as datas regularmente.";else{text="Foram identificados itens que merecem conferência:\\n"+att.map(p=>`• ${p.nome}: ${dateStatus(p).label}; quantidade ${p.qtd}; validade ${fmt(p.validade)}.`).join("\\n")+"\\n\\nSugestões: confira fisicamente os produtos e suas condições de armazenamento; organize os itens com vencimento mais próximo para avaliação prioritária; atualize as quantidades após entradas e saídas. Não descarte nem comercialize um alimento apenas com base neste alerta.";}document.getElementById("aiout").textContent=text};
+render();
+</script></body></html>
